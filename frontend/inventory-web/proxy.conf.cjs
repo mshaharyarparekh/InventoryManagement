@@ -1,0 +1,1 @@
+module.exports = {  /api: { target: http://localhost:5273, secure: false, changeOrigin: true } };

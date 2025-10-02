@@ -1,0 +1,8 @@
+module.exports = [
+	{
+		context: ['/api'],
+		target: 'http://localhost:5230',
+		secure: false,
+		changeOrigin: true
+	}
+];
