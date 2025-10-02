@@ -28,8 +28,28 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 	options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-	?? "server=localhost;port=3306;database=inventory_db;user=root;password=Password123!;TreatTinyAsBoolean=true;";
+// Build connection string for Railway or local development
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrEmpty(connectionString))
+{
+	// Check if we're running on Railway (production)
+	var mysqlHost = Environment.GetEnvironmentVariable("MYSQL_HOST");
+	if (!string.IsNullOrEmpty(mysqlHost))
+	{
+		// Railway environment
+		var mysqlPort = Environment.GetEnvironmentVariable("MYSQL_PORT") ?? "3306";
+		var mysqlDatabase = Environment.GetEnvironmentVariable("MYSQL_DATABASE") ?? "railway";
+		var mysqlUser = Environment.GetEnvironmentVariable("MYSQL_USER") ?? "root";
+		var mysqlPassword = Environment.GetEnvironmentVariable("MYSQL_PASSWORD") ?? "";
+		
+		connectionString = $"server={mysqlHost};port={mysqlPort};database={mysqlDatabase};user={mysqlUser};password={mysqlPassword};TreatTinyAsBoolean=true;";
+	}
+	else
+	{
+		// Local development
+		connectionString = "server=localhost;port=3306;database=inventory_db;user=root;password=Password123!;TreatTinyAsBoolean=true;";
+	}
+}
 
 // Explicit server version to avoid AutoDetect connecting at design time
 var serverVersion = ServerVersion.Create(new Version(8, 0, 0), Pomelo.EntityFrameworkCore.MySql.Infrastructure.ServerType.MySql);
